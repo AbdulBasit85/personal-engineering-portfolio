@@ -20,7 +20,7 @@ The site remains a React + Vite + TypeScript application. It now includes **Basi
 ## Stack
 
 - React, Vite, TypeScript, Tailwind CSS, React Router
-- Cloudflare Pages + Pages Functions
+- Cloudflare Workers + static assets
 - Cloudflare Workers AI binding named `AI`
 - BM25 retrieval over `knowledge/*.json`
 
@@ -33,8 +33,8 @@ npm run dev
 
 `npm run dev` serves the portfolio and `/api/*` routes. Live generation requires either:
 
-1. `npm run pages:dev` after `wrangler login`, or
-2. local `.dev.vars` values for `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`
+1. `npm run worker:dev` after `wrangler login`, or
+2. local `.dev.vars` values for `LOCAL_WORKERS_AI_ACCOUNT_ID` and `LOCAL_WORKERS_AI_TOKEN`
 
 If Workers AI is not connected, the workspace says so. It does not invent answers.
 

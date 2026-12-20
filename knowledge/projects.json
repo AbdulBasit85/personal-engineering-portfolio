@@ -29,6 +29,6 @@
     "category": "projects",
     "href": "/work/ai-engineering-lab",
     "tags": ["portfolio", "workers ai", "rag", "cloudflare"],
-    "text": "The portfolio itself is an AI engineering product. Basit AI uses Cloudflare Workers AI through a Pages Functions binding named AI, BM25 retrieval over verified portfolio knowledge, streaming responses, conversation memory in the browser session, structured JSON modes, rate limiting and quota handling. Conversations are not stored permanently by default. The assistant is an AI representative and does not pretend to be Abdul Basit."
+    "text": "The portfolio itself is an AI engineering product. Basit AI uses Cloudflare Workers AI through a Worker binding named AI, BM25 retrieval over verified portfolio knowledge, streaming responses, conversation memory in the browser session, structured JSON modes, rate limiting and quota handling. Conversations are not stored permanently by default. The assistant is an AI representative and does not pretend to be Abdul Basit."
   }
 ]

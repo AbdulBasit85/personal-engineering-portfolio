@@ -15,6 +15,7 @@ Unit and integration tests cover:
 - JSON extraction and prototype allowlisting
 - Request length and injection detection
 - Handler validation, missing-binding 503, and streamed responses from a test binding
+- Production Worker routing for `/api/health`, `/api/chat`, and SPA asset fallback
 
 ## Manual AI checks
 

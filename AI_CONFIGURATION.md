@@ -32,10 +32,10 @@ Workers AI always runs on Cloudflare. Local options:
 
 ```bash
 npx wrangler login
-npm run pages:dev
+npm run worker:dev
 ```
 
-or place account credentials in `.dev.vars` for the Vite development bridge. Never commit that file.
+or place local-only credentials in `.dev.vars` as `LOCAL_WORKERS_AI_ACCOUNT_ID` and `LOCAL_WORKERS_AI_TOKEN`. Never commit that file. Do not set `CLOUDFLARE_API_TOKEN` in Workers Builds.
 
 ## Optional Turnstile
 

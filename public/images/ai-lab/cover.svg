@@ -7,7 +7,7 @@
     <rect x="100" y="280" width="220" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
     <text x="128" y="334">React workspace</text>
     <rect x="380" y="280" width="220" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
-    <text x="412" y="334">Pages Functions</text>
+    <text x="430" y="334">Worker /api</text>
     <rect x="660" y="280" width="220" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
     <text x="712" y="334">BM25 RAG</text>
     <rect x="940" y="280" width="160" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>

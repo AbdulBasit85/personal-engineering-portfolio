@@ -4,7 +4,7 @@ import { ArchitectureDiagram } from '../ai/ArchitectureDiagram'
 const architecture = {
   nodes: [
     { id: 'ui', label: 'React portfolio UI', layer: 'client' },
-    { id: 'fn', label: 'Pages Functions /api', layer: 'edge' },
+    { id: 'fn', label: 'Worker /api', layer: 'edge' },
     { id: 'rag', label: 'BM25 knowledge retrieval', layer: 'edge' },
     { id: 'ai', label: 'Workers AI binding AI', layer: 'model' },
     { id: 'kb', label: 'Verified knowledge files', layer: 'data' },

@@ -386,9 +386,9 @@ const aiLab: Product = {
   statusTone: 'developed',
   summary:
     'This portfolio is Abdul Basit’s fourth software product: a working AI engineering lab with Basit AI, retrieval over verified knowledge, structured generation modes, and free-tier controls.',
-  stack: ['React', 'TypeScript', 'Vite', 'Cloudflare Pages Functions', 'Workers AI', 'BM25'],
+  stack: ['React', 'TypeScript', 'Vite', 'Cloudflare Workers', 'Workers AI', 'BM25'],
   cover: '/images/ai-lab/cover.svg',
-  coverAlt: 'AI Engineering Lab architecture cover showing the React workspace, Pages Functions, retrieval, and Workers AI binding',
+  coverAlt: 'AI Engineering Lab architecture cover showing the React workspace, Cloudflare Worker, retrieval, and Workers AI binding',
   gallery: [
     {
       src: '/images/ai-lab/cover.svg',
@@ -408,7 +408,7 @@ const aiLab: Product = {
       detail: 'The existing Vite React application hosts the conversational workspace, structured renderers, and Engineering X-Ray measurements.',
     },
     {
-      title: 'Pages Functions',
+      title: 'Cloudflare Worker',
       detail: 'Server-side routes validate requests, apply rate limits, retrieve knowledge, and call the Workers AI binding named AI.',
     },
     {
@@ -435,7 +435,7 @@ const aiLab: Product = {
   automation:
     'The lab demonstrates governed AI: retrieval before personal claims, schema validation, rate limits, cancellation, and explicit simulation labels.',
   roadmap: [
-    'Bind Workers AI in the Cloudflare Pages dashboard for production inference.',
+    'Bind Workers AI on the Cloudflare Worker for production inference.',
     'Optionally enable Turnstile if abuse appears.',
     'Expand the verified knowledge files as new public evidence is added.',
   ],

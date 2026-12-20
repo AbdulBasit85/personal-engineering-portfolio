@@ -23,8 +23,8 @@ function loadDevVars() {
 function readDevVars(): Record<string, string> {
   loadDevVars()
   return {
-    CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID ?? '',
-    CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN ?? '',
+    LOCAL_WORKERS_AI_ACCOUNT_ID: process.env.LOCAL_WORKERS_AI_ACCOUNT_ID ?? '',
+    LOCAL_WORKERS_AI_TOKEN: process.env.LOCAL_WORKERS_AI_TOKEN ?? '',
     AI_MODEL_CONVERSATION: process.env.AI_MODEL_CONVERSATION ?? '',
     AI_MODEL_REASONING: process.env.AI_MODEL_REASONING ?? '',
     DAILY_REQUEST_BUDGET: process.env.DAILY_REQUEST_BUDGET ?? '',
@@ -34,15 +34,15 @@ function readDevVars(): Record<string, string> {
 
 function createRestBinding(): AiBinding | undefined {
   const vars = readDevVars()
-  if (!vars.CLOUDFLARE_ACCOUNT_ID || !vars.CLOUDFLARE_API_TOKEN) return undefined
+  if (!vars.LOCAL_WORKERS_AI_ACCOUNT_ID || !vars.LOCAL_WORKERS_AI_TOKEN) return undefined
   return {
     async run(model, input) {
       const response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${vars.CLOUDFLARE_ACCOUNT_ID}/ai/run/${model}`,
+        `https://api.cloudflare.com/client/v4/accounts/${vars.LOCAL_WORKERS_AI_ACCOUNT_ID}/ai/run/${model}`,
         {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${vars.CLOUDFLARE_API_TOKEN}`,
+            Authorization: `Bearer ${vars.LOCAL_WORKERS_AI_TOKEN}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(input),
