@@ -1,0 +1,8 @@
+{
+  "id": "principles",
+  "title": "Engineering principles",
+  "category": "principles",
+  "href": "/#approach",
+  "tags": ["architecture", "approach", "governance"],
+  "text": "Approach: problem discovery, business and technical analysis, solution architecture, technology selection, development and integration, testing and validation, deployment and continuous improvement. Automation is designed with explicit decision boundaries, approval gates and auditability. Unverified claims are kept out of product stories."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "case-studies",
+  "title": "Case studies",
+  "category": "case-studies",
+  "href": "/#products",
+  "tags": ["case study", "architecture", "decisions"],
+  "text": "Case studies separate implemented work from pending capability. KynoFlow demonstrates CRM product architecture and governed automation. FlowPilot demonstrates browser runtime constraints. BritQual demonstrates academic domain modelling with React, PHP and MySQL. The AI Engineering Lab documents Workers AI, BM25 retrieval, structured generation, and free-tier controls."
+}

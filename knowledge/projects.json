@@ -1,0 +1,34 @@
+[
+  {
+    "id": "kynoflow",
+    "title": "KynoFlow Autonomous CRM",
+    "category": "projects",
+    "href": "/work/kynoflow-autonomous-crm",
+    "tags": ["kynoflow", "crm", "spring boot", "next.js"],
+    "text": "KynoFlow Autonomous CRM is in testing. It is an AI-powered CRM and revenue operations product covering lead management, deal pipelines, customer relationships, governed automation and human approval workflows. Stack: Next.js, React, TypeScript, Java, Spring Boot, JWT, H2 with a PostgreSQL path. Most CRM entities currently use demo persistence. Authenticated backend covers auth, workspaces and leads. Live AI inference and production launch are not claimed. No customers or revenue are claimed."
+  },
+  {
+    "id": "flowpilot",
+    "title": "Kyno FlowPilot AI",
+    "category": "projects",
+    "href": "/work/kyno-flowpilot-ai",
+    "tags": ["flowpilot", "chrome", "extension", "refresh"],
+    "text": "Kyno FlowPilot AI is a Chrome extension, implemented extension beta. Focus: browser productivity, Smart Refresh, protection of active user interactions, page monitoring and human activity detection. Stack: Chrome Manifest V3, React, TypeScript, Vite. Soft refresh is deferred. Public Chrome Web Store availability is not established. It is not a comprehensive vulnerability scanner."
+  },
+  {
+    "id": "britqual",
+    "title": "BritQual International",
+    "category": "projects",
+    "href": "/work/britqual",
+    "tags": ["britqual", "php", "mysql", "lms", "awarding"],
+    "text": "BritQual International is a live public website at https://britqualinternational.co.uk/. It is an awarding body management platform with college administration, qualification management, learner enrolment, academic verification, IQA and EQA, certificate generation, transcript generation and public certificate verification. Technology: React, PHP and MySQL. It is not presented as an accredited or Ofqual-recognised awarding organisation. Live payments, email delivery, MFA and learner self-service remain unfinished. No private learner data is published."
+  },
+  {
+    "id": "ai-lab",
+    "title": "AI Engineering Lab",
+    "category": "projects",
+    "href": "/work/ai-engineering-lab",
+    "tags": ["portfolio", "workers ai", "rag", "cloudflare"],
+    "text": "The portfolio itself is an AI engineering product. Basit AI uses Cloudflare Workers AI through a Pages Functions binding named AI, BM25 retrieval over verified portfolio knowledge, streaming responses, conversation memory in the browser session, structured JSON modes, rate limiting and quota handling. Conversations are not stored permanently by default. The assistant is an AI representative and does not pretend to be Abdul Basit."
+  }
+]

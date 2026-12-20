@@ -1,0 +1,8 @@
+{
+  "id": "skills",
+  "title": "Technical skills",
+  "category": "skills",
+  "href": "/#expertise",
+  "tags": ["skills", "stack", "wordpress", "java", "fhir"],
+  "text": "Kubernetes is not documented in the available professional materials. Documented specializations include React, Next.js, TypeScript, JavaScript, Java, Spring Boot, PHP, WordPress, WooCommerce, Elementor, custom plugin development, LearnDash, Tutor LMS, WPML, REST APIs, PostgreSQL, MySQL, SQL Server, ClickHouse, n8n, AI agents, Docker, Jenkins, Kafka, Camunda, Drools, FHIR and BCDA integrations. Strongest demonstrated product evidence currently includes React, Next.js, TypeScript, Java Spring Boot, PHP, MySQL, WordPress and Cloudflare. ClickHouse, Kafka, Camunda, Drools, FHIR and BCDA are listed as stated specializations; public case-study evidence for those items is limited unless a retrieved document says otherwise."
+}

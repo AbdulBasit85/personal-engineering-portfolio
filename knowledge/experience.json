@@ -1,0 +1,26 @@
+[
+  {
+    "id": "experience-sprintops",
+    "title": "SprintOps — Full Stack Engineer (Contract)",
+    "category": "experience",
+    "href": "/#experience",
+    "tags": ["sprintops", "next.js", "wordpress", "crm"],
+    "text": "January 2026 to Present. Full Stack Engineer (Contract) at SprintOps, Texas, United States, remote. Develops full-stack web applications with Next.js, Tailwind CSS, reusable components and APIs. Builds WordPress solutions, integrations, customer-facing portals. Contributes to AI-enabled CRM and SaaS capabilities including intelligent workflows, automation, dashboards and third-party integrations."
+  },
+  {
+    "id": "experience-nfl",
+    "title": "Next Frontier Labs — Senior Frontend Developer",
+    "category": "experience",
+    "href": "/#experience",
+    "tags": ["next frontier", "react", "angular", "vue"],
+    "text": "May 2021 to Present. Senior Frontend Developer at Next Frontier Labs, Punjab, Pakistan. Leads design and development of scalable web applications using React, Angular, Vue.js and modern full-stack practices. Introduced drag-and-drop workflows and communication capabilities; the CV reports a 20 percent reduction in support queries associated with those improvements. Mentors developers and promotes testing, review and deployment standards."
+  },
+  {
+    "id": "experience-earlier",
+    "title": "Earlier employment",
+    "category": "experience",
+    "href": "/#experience",
+    "tags": ["argon", "sector45", "webkit", "wordpress", "opencart"],
+    "text": "Argon Tech, Web Developer, January 2020 to April 2021, Pakistan. Sector45, Frontend Developer, January 2019 to December 2020, Lahore. WebKit Media, Web Developer, April 2016 to January 2019, Johar Town Lahore, WordPress and OpenCart websites and PSD to responsive pages. Education: Master's in Computer Science, Hajvery University, 2013-2015. Bachelor's in Business/Commerce, University of the Punjab, 2006-2010."
+  }
+]

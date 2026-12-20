@@ -1,0 +1,13 @@
+{
+  "name": "personal-engineering-portfolio",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-19",
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "AI_MODEL_CONVERSATION": "@cf/zai-org/glm-4.7-flash",
+    "AI_MODEL_REASONING": "@cf/openai/gpt-oss-20b",
+    "DAILY_REQUEST_BUDGET": "250"
+  }
+}
