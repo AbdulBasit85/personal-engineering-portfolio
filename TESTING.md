@@ -16,6 +16,8 @@ Unit and integration tests cover:
 - Request length and injection detection
 - Handler validation, missing-binding 503, and streamed responses from a test binding
 - Production Worker routing for `/api/health`, `/api/chat`, and SPA asset fallback
+- SSE parsing across chunk boundaries, UTF-8 tokens, stream completion, and cancellation
+- Incremental assistant message assembly and regenerate/stop state
 
 ## Manual AI checks
 

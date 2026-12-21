@@ -3,6 +3,17 @@ import { Link } from 'react-router-dom'
 import { Copy, Download, Maximize2, Minimize2, RotateCcw, Square, Trash2 } from 'lucide-react'
 import type { AiMode, StreamMeta } from '../../shared/types'
 import { useExperience } from '../context/ExperienceContext'
+import {
+  appendAssistantToken,
+  appendUserTurn,
+  beginAssistantTurn,
+  dropTrailingEmptyAssistant,
+  finishAssistantTurn,
+  lastAssistantTurn,
+  lastUserTurn,
+  removeLastAssistant,
+  type ChatTurn,
+} from './chatTurns'
 import { downloadText, fetchHealth, streamChat } from './client'
 import { MarkdownView } from './MarkdownView'
 import { StructuredResult } from './StructuredViews'
@@ -25,11 +36,30 @@ const SUGGESTIONS: Record<AiMode, string[]> = {
   wordpress: ['Should I use WordPress or custom development?', 'How can I integrate WooCommerce with my CRM?'],
 }
 
-type Turn = {
-  role: 'user' | 'assistant'
-  content: string
-  structured?: unknown
-  sources?: StreamMeta['sources']
+function restoreTurns(value: unknown): ChatTurn[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item, index) => {
+    if (!item || typeof item !== 'object') return []
+    const turn = item as Partial<ChatTurn>
+    if ((turn.role !== 'user' && turn.role !== 'assistant') || typeof turn.content !== 'string') return []
+    return [{
+      id: typeof turn.id === 'string' ? turn.id : `restored-${index}`,
+      role: turn.role,
+      content: turn.content,
+      mode: turn.mode,
+      structured: turn.structured,
+      sources: turn.sources,
+    }]
+  })
+}
+
+function AssistantBody({ turn, fallbackMode }: { turn: ChatTurn; fallbackMode: AiMode }) {
+  const turnMode = turn.mode ?? fallbackMode
+  if (turn.structured && turnMode !== 'ask') {
+    return <StructuredResult mode={turnMode} data={turn.structured} />
+  }
+  if (turn.content) return <MarkdownView content={turn.content} />
+  return <p className="text-sm text-muted">{turn.streaming ? 'Basit AI is generating a response…' : 'No response text was returned.'}</p>
 }
 
 export function AiWorkspace({
@@ -43,7 +73,7 @@ export function AiWorkspace({
   const storedSession = (() => {
     try {
       return JSON.parse(sessionStorage.getItem('basit-ai-session') || 'null') as
-        | { turns: Turn[]; conversationId?: string; mode?: AiMode }
+        | { turns: unknown; conversationId?: string; mode?: AiMode }
         | null
     } catch {
       return null
@@ -51,8 +81,7 @@ export function AiWorkspace({
   })()
   const [mode, setMode] = useState<AiMode>(initialMode === 'wordpress' ? 'wordpress' : (storedSession?.mode ?? initialMode))
   const [input, setInput] = useState('')
-  const [turns, setTurns] = useState<Turn[]>(storedSession?.turns ?? [])
-  const [streaming, setStreaming] = useState('')
+  const [turns, setTurns] = useState<ChatTurn[]>(restoreTurns(storedSession?.turns))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
@@ -60,6 +89,7 @@ export function AiWorkspace({
   const [conversationId, setConversationId] = useState<string | undefined>(storedSession?.conversationId)
   const abortRef = useRef<AbortController | null>(null)
   const metaRef = useRef<StreamMeta | null>(null)
+  const doneRef = useRef<{ structured?: unknown } | null>(null)
 
   useEffect(() => {
     fetchHealth().then((result) => {
@@ -76,21 +106,20 @@ export function AiWorkspace({
   async function send(text = input, regenerate = false) {
     const content = text.trim()
     if (!content || busy) return
-    const nextTurns = regenerate ? turns.filter((turn, index) => !(index === turns.length - 1 && turn.role === 'assistant')) : [...turns, { role: 'user' as const, content }]
-    if (!regenerate) setTurns(nextTurns)
+
+    const baseTurns = regenerate ? removeLastAssistant(turns) : appendUserTurn(turns, content, mode)
+    setTurns(beginAssistantTurn(baseTurns, mode))
     setInput('')
     setBusy(true)
     setError(null)
-    setStreaming('')
+    doneRef.current = null
     const controller = new AbortController()
     abortRef.current = controller
-    let assembled = ''
-    let structured: unknown
 
     try {
-      await streamChat({
+      const result = await streamChat({
         mode,
-        messages: [...nextTurns.map((turn) => ({ role: turn.role, content: turn.content })), ...(regenerate ? [] : [])],
+        messages: baseTurns.map((turn) => ({ role: turn.role, content: turn.content })),
         conversationId,
         signal: controller.signal,
         onMeta: (meta) => {
@@ -99,11 +128,10 @@ export function AiWorkspace({
           recordTelemetry(meta, null)
         },
         onToken: (token) => {
-          assembled += token
-          setStreaming(assembled)
+          setTurns((current) => appendAssistantToken(current, token))
         },
         onDone: (done) => {
-          structured = done.structured
+          doneRef.current = done
           recordTelemetry(metaRef.current, done)
         },
         onError: (message) => {
@@ -111,37 +139,45 @@ export function AiWorkspace({
           recordTelemetry(metaRef.current, null, message)
         },
       })
+
+      if (result.cancelled) {
+        setTurns((current) => dropTrailingEmptyAssistant(current))
+        setError((current) => current ?? 'Generation stopped.')
+        return
+      }
+
+      setTurns((current) => {
+        const finished = finishAssistantTurn(current, {
+          structured: doneRef.current?.structured,
+          sources: metaRef.current?.sources,
+        })
+        const last = lastAssistantTurn(finished)
+        if (!last?.content.trim()) return dropTrailingEmptyAssistant(finished)
+        return finished
+      })
     } catch (caught) {
-      if (!(caught instanceof DOMException && caught.name === 'AbortError')) {
+      if (caught instanceof DOMException && caught.name === 'AbortError') {
+        setTurns((current) => dropTrailingEmptyAssistant(current))
+        setError((current) => current ?? 'Generation stopped.')
+      } else {
+        setTurns((current) => finishAssistantTurn(current))
         setError('The request could not be completed.')
       }
+    } finally {
+      setBusy(false)
+      abortRef.current = null
     }
-
-    if (assembled) {
-      setTurns([
-        ...nextTurns,
-        {
-          role: 'assistant',
-          content: assembled,
-          structured,
-          sources: metaRef.current?.sources,
-        },
-      ])
-    }
-    setStreaming('')
-    setBusy(false)
   }
 
   function clearConversation() {
     abortRef.current?.abort()
     setTurns([])
-    setStreaming('')
     setError(null)
     setConversationId(undefined)
     sessionStorage.removeItem('basit-ai-session')
   }
 
-  const lastAssistant = [...turns].reverse().find((turn) => turn.role === 'assistant')
+  const lastAssistant = lastAssistantTurn(turns)
 
   return (
     <section
@@ -182,15 +218,13 @@ export function AiWorkspace({
       </div>
 
       <div className="mt-5 max-h-[420px] space-y-4 overflow-auto pr-1">
-        {turns.map((turn, index) => (
-          <article key={`${turn.role}-${index}`} className={`rounded-3xl p-4 ${turn.role === 'user' ? 'bg-white/5' : 'border border-line'}`}>
-            <p className="text-xs uppercase tracking-[0.16em] text-muted">{turn.role === 'user' ? 'You' : 'Basit AI'}</p>
+        {turns.map((turn) => (
+          <article key={turn.id} className={`rounded-3xl p-4 ${turn.role === 'user' ? 'bg-white/5' : 'border border-line'}`}>
+            <p className="text-xs uppercase tracking-[0.16em] text-muted">
+              {turn.role === 'user' ? 'You' : turn.streaming ? 'Basit AI · streaming' : 'Basit AI'}
+            </p>
             <div className="mt-2">
-              {turn.role === 'assistant' && turn.structured && mode !== 'ask' ? (
-                <StructuredResult mode={mode} data={turn.structured} />
-              ) : (
-                <MarkdownView content={turn.content} />
-              )}
+              {turn.role === 'assistant' ? <AssistantBody turn={turn} fallbackMode={mode} /> : <MarkdownView content={turn.content} />}
             </div>
             {turn.sources?.length ? (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -203,14 +237,6 @@ export function AiWorkspace({
             ) : null}
           </article>
         ))}
-        {streaming ? (
-          <article className="rounded-3xl border border-line p-4">
-            <p className="text-xs uppercase tracking-[0.16em] text-muted">Basit AI · streaming</p>
-            <div className="mt-2">
-              <MarkdownView content={streaming} />
-            </div>
-          </article>
-        ) : null}
       </div>
 
       {error ? <p className="mt-4 text-sm text-brass">{error}</p> : null}
@@ -251,7 +277,7 @@ export function AiWorkspace({
             type="button"
             className="rounded-full border border-line px-3 py-2 text-xs"
             onClick={() => {
-              const lastUser = [...turns].reverse().find((turn) => turn.role === 'user')
+              const lastUser = lastUserTurn(turns)
               if (lastUser) void send(lastUser.content, true)
             }}
           >
