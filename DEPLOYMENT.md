@@ -33,6 +33,24 @@ Local optional AI credentials, if used, belong in gitignored `.dev.vars` as `LOC
    - `DAILY_REQUEST_BUDGET=250`
 5. Redeploy after changing bindings or variables.
 
+## Optional artifact storage
+
+Artifact generation works without a new Cloudflare resource. Temporary files are kept in Worker memory and the Cache API, then expire after one hour.
+
+Possession of the complete download URL, including the capability token, grants access to that artifact. Do not publish or log those URLs. Visitor identifiers derived from `CF-Connecting-IP` are used only for quota accounting and are not authentication credentials.
+
+Cache-only quotas survive ordinary isolate restarts in the same colo when the Cache API still holds the record. Cache entries can be evicted, are not globally consistent across colos, and are weaker than R2. Isolate memory alone resets quotas when the isolate restarts.
+
+For more durable private downloads and quota counters, create an R2 bucket and add this binding after the bucket exists:
+
+```jsonc
+"r2_buckets": [
+  { "binding": "ARTIFACTS", "bucket_name": "portfolio-artifacts" }
+]
+```
+
+Do not add the binding until the bucket is created. R2 is optional and is not required for the current free-tier deployment.
+
 ## Local Worker preview
 
 ```bash

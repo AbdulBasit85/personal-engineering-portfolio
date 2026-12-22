@@ -1,4 +1,5 @@
 import type { AiMode, ChatMessage, StreamDone, StreamMeta } from '../../shared/types'
+import type { PublicArtifact } from '../../shared/artifacts/types'
 import { readSseStream } from './sse'
 
 export type HealthResponse = {
@@ -40,6 +41,7 @@ export async function streamChat(options: {
   signal: AbortSignal
   onMeta: (meta: StreamMeta) => void
   onToken: (text: string) => void
+  onArtifact?: (artifact: PublicArtifact) => void
   onDone: (done: StreamDone) => void
   onError: (message: string) => void
 }): Promise<StreamChatResult> {
@@ -92,6 +94,10 @@ export async function streamChat(options: {
           options.onMeta(parsed as unknown as StreamMeta)
           return
         }
+        if (event.event === 'artifact') {
+          options.onArtifact?.(parsed as unknown as PublicArtifact)
+          return
+        }
         if (event.event === 'token') {
           if (typeof parsed.text !== 'string') {
             sawError = true
@@ -129,6 +135,20 @@ export async function streamChat(options: {
   }
 
   return { receivedTokens, completed, cancelled: false }
+}
+
+export async function downloadArtifact(artifact: PublicArtifact) {
+  const response = await fetch(artifact.downloadUrl, {
+    headers: { 'X-Artifact-Token': artifact.token },
+  })
+  if (!response.ok) throw new Error('The artifact could not be downloaded.')
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = artifact.downloadName
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
 export function downloadText(filename: string, content: string) {

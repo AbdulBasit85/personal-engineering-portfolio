@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ProductCover } from '../components/ProductCover'
 import { Seo } from '../components/Seo'
 import { StatusBadge } from '../components/StatusBadge'
 import { getProduct } from '../data/products'
@@ -44,10 +45,10 @@ export function CaseStudyPage() {
           </a>
         ) : null}
 
-        <img
+        <ProductCover
           src={product.cover}
           alt={product.coverAlt}
-          className="hairline mt-10 w-full rounded-[28px] object-cover object-top"
+          className={`hairline mt-10 w-full rounded-[28px] ${product.slug === 'ai-engineering-lab' ? 'bg-panel-2 object-contain object-center' : 'object-cover object-top'}`}
         />
 
         <section className="mt-16 grid gap-8 md:grid-cols-3">
@@ -126,7 +127,12 @@ export function CaseStudyPage() {
           <div className="mt-8 grid gap-6">
             {product.gallery.map((image) => (
               <figure key={image.src} className="hairline overflow-hidden rounded-[28px] bg-panel">
-                <img src={image.src} alt={image.alt} className="w-full object-cover object-top" loading="lazy" />
+                <ProductCover
+                  src={image.src}
+                  alt={image.alt}
+                  className={`w-full ${product.slug === 'ai-engineering-lab' ? 'bg-panel-2 object-contain object-center' : 'object-cover object-top'}`}
+                  loading="lazy"
+                />
                 <figcaption className="px-5 py-4 text-sm text-muted">{image.caption}</figcaption>
               </figure>
             ))}

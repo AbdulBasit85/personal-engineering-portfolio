@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Copy, Download, Maximize2, Minimize2, RotateCcw, Square, Trash2 } from 'lucide-react'
 import type { AiMode, StreamMeta } from '../../shared/types'
+import type { PublicArtifact } from '../../shared/artifacts/types'
+import { ArtifactCard } from './ArtifactCard'
 import { useExperience } from '../context/ExperienceContext'
 import {
   appendAssistantToken,
@@ -28,7 +30,7 @@ const MODES: { id: AiMode; label: string }[] = [
 ]
 
 const SUGGESTIONS: Record<AiMode, string[]> = {
-  ask: ['What experience does Abdul have with Kubernetes?', 'Why should we hire Abdul?', 'Explain BritQual architecture in Roman Urdu.'],
+  ask: ['What experience does Abdul have with Kubernetes?', 'Why should we hire Abdul?', 'Design me a modern landing page. Theme is doctor.'],
   solution: ['Design a dairy farm management system.', 'Build an inventory system for 100 warehouses.', 'How can I automate an insurance quotation process?'],
   fit: ['Paste a senior full-stack job description to evaluate documented fit.'],
   prototype: ['Generate a dental clinic dashboard.', 'Create a WooCommerce operations dashboard.'],
@@ -49,6 +51,7 @@ function restoreTurns(value: unknown): ChatTurn[] {
       mode: turn.mode,
       structured: turn.structured,
       sources: turn.sources,
+      artifact: turn.artifact,
     }]
   })
 }
@@ -89,7 +92,8 @@ export function AiWorkspace({
   const [conversationId, setConversationId] = useState<string | undefined>(storedSession?.conversationId)
   const abortRef = useRef<AbortController | null>(null)
   const metaRef = useRef<StreamMeta | null>(null)
-  const doneRef = useRef<{ structured?: unknown } | null>(null)
+  const doneRef = useRef<{ structured?: unknown; artifact?: PublicArtifact } | null>(null)
+  const artifactRef = useRef<PublicArtifact | null>(null)
 
   useEffect(() => {
     fetchHealth().then((result) => {
@@ -113,6 +117,7 @@ export function AiWorkspace({
     setBusy(true)
     setError(null)
     doneRef.current = null
+    artifactRef.current = null
     const controller = new AbortController()
     abortRef.current = controller
 
@@ -130,8 +135,13 @@ export function AiWorkspace({
         onToken: (token) => {
           setTurns((current) => appendAssistantToken(current, token))
         },
+        onArtifact: (artifact) => {
+          artifactRef.current = artifact
+          setTurns((current) => finishAssistantTurn(current, { artifact }))
+        },
         onDone: (done) => {
           doneRef.current = done
+          if (done.artifact) artifactRef.current = done.artifact
           recordTelemetry(metaRef.current, done)
         },
         onError: (message) => {
@@ -150,6 +160,7 @@ export function AiWorkspace({
         const finished = finishAssistantTurn(current, {
           structured: doneRef.current?.structured,
           sources: metaRef.current?.sources,
+          artifact: artifactRef.current ?? doneRef.current?.artifact,
         })
         const last = lastAssistantTurn(finished)
         if (!last?.content.trim()) return dropTrailingEmptyAssistant(finished)
@@ -189,8 +200,9 @@ export function AiWorkspace({
           <p className="text-xs uppercase tracking-[0.22em] text-brass">Basit AI · AI representative</p>
           <h2 className="serif mt-2 text-3xl">Interactive engineering workspace</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            Ask open-ended questions. Basit AI is not Abdul Basit. Verified portfolio facts are retrieved before personal answers.
-            Conversations stay in this browser session unless you download a report.
+            Ask open-ended questions, or request a downloadable landing page, HTML file, React component, or project ZIP.
+            Basit AI is not Abdul Basit. Verified portfolio facts are retrieved before personal answers.
+            Conversations stay in this browser session unless you download a report. Generated files expire after one hour.
           </p>
         </div>
         <p className="text-xs text-muted">{health}</p>
@@ -235,6 +247,15 @@ export function AiWorkspace({
                 ))}
               </div>
             ) : null}
+            {turn.artifact ? (
+              <ArtifactCard
+                artifact={turn.artifact}
+                onRegenerate={() => {
+                  const previous = turns[turns.findIndex((item) => item.id === turn.id) - 1]
+                  if (previous?.role === 'user') void send(previous.content, true)
+                }}
+              />
+            ) : null}
           </article>
         ))}
       </div>
@@ -255,9 +276,16 @@ export function AiWorkspace({
           id="basit-ai-input"
           value={input}
           onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.shiftKey) return
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return
+            event.preventDefault()
+            void send()
+          }}
           rows={compact ? 3 : 4}
           placeholder="Describe a problem, paste a job description, or ask any question."
           className="w-full rounded-3xl border border-line bg-ink px-4 py-3 text-sm outline-none"
+          aria-keyshortcuts="Enter"
         />
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy} className="rounded-full bg-ivory px-4 py-2 text-sm text-ink disabled:opacity-50">
@@ -303,7 +331,7 @@ export function AiWorkspace({
         </div>
       </form>
       <p className="mt-3 text-xs leading-5 text-muted">
-        Privacy: messages are sent to Cloudflare Workers AI for inference and are not stored permanently by this portfolio. Do not paste confidential data.
+        Privacy: messages are sent to Cloudflare Workers AI for inference and are not stored permanently by this portfolio. Generated artifacts are private, expire automatically, and are not a permanent file store. Do not paste confidential data.
       </p>
     </section>
   )

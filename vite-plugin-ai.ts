@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite'
 import { handleChat, handleHealth, type AiBinding, type HandlerEnv } from './shared/ai/handler'
+import { handleArtifactRequest } from './shared/artifacts/handler'
 
 import { readFileSync } from 'node:fs'
 
@@ -106,7 +107,9 @@ export function pagesAiDevPlugin(): Plugin {
           const visitorId = req.socket.remoteAddress || 'local'
           const response = req.url.startsWith('/api/health')
             ? await handleHealth(env)
-            : await handleChat(request, env, visitorId)
+            : req.url.startsWith('/api/artifacts')
+              ? await handleArtifactRequest(request, env, visitorId)
+              : await handleChat(request, env, visitorId)
           await writeResponse(res, response)
         } catch (error) {
           res.statusCode = 500

@@ -1,4 +1,5 @@
 import type { AiMode, StreamMeta } from '../../shared/types'
+import type { PublicArtifact } from '../../shared/artifacts/types'
 
 export type ChatTurn = {
   id: string
@@ -7,6 +8,7 @@ export type ChatTurn = {
   mode?: AiMode
   structured?: unknown
   sources?: StreamMeta['sources']
+  artifact?: PublicArtifact
   streaming?: boolean
 }
 
@@ -38,7 +40,7 @@ export function appendAssistantToken(turns: ChatTurn[], token: string): ChatTurn
 
 export function finishAssistantTurn(
   turns: ChatTurn[],
-  patch: { structured?: unknown; sources?: StreamMeta['sources'] } = {},
+  patch: { structured?: unknown; sources?: StreamMeta['sources']; artifact?: PublicArtifact } = {},
 ): ChatTurn[] {
   const next = [...turns]
   for (let index = next.length - 1; index >= 0; index -= 1) {
@@ -49,6 +51,7 @@ export function finishAssistantTurn(
       streaming: false,
       structured: patch.structured ?? turn.structured,
       sources: patch.sources ?? turn.sources,
+      artifact: patch.artifact ?? turn.artifact,
     }
     return next
   }

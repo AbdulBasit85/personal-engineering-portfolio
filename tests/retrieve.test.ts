@@ -128,6 +128,7 @@ describe('portfolio knowledge retrieval', () => {
     expect(SYSTEM_PROMPT).toContain('engineering portfolio')
     expect(SYSTEM_PROMPT).toContain('retrieved context')
     expect(SYSTEM_PROMPT).toContain('Never fabricate')
+    expect(SYSTEM_PROMPT).toContain('downloadable artifacts')
     expect(detectIntents('Tell me about Abdul Basit.')).toContain('overview')
   })
 })

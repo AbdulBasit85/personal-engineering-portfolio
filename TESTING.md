@@ -21,6 +21,8 @@ Unit and integration tests cover:
 - Production Worker routing for `/api/health`, `/api/chat`, and SPA asset fallback
 - SSE parsing across chunk boundaries, UTF-8 tokens, stream completion, and cancellation
 - Incremental assistant message assembly and regenerate/stop state
+- Artifact generation, ZIP packaging, private downloads, path traversal rejection, and size limits
+- Artifact filename length, expired metadata cleanup, capability URL access, storage failures, concurrent quota enforcement, and isolate-restart quota persistence
 
 ## Manual AI checks
 

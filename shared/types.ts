@@ -1,3 +1,5 @@
+import type { PublicArtifact } from './artifacts/types'
+
 export type AiMode =
   | 'ask'
   | 'solution'
@@ -58,6 +60,7 @@ export type StreamDone = {
   usage?: { promptTokens?: number; completionTokens?: number }
   schemaValid?: boolean
   structured?: unknown
+  artifact?: PublicArtifact
 }
 
 export type SolutionPlan = {

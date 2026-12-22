@@ -36,6 +36,10 @@ Pages Functions remain in `functions/` as the original handlers' reference imple
 
 Conversation history is kept in the browser session and sent with follow-up requests. The server does not persist conversations by default.
 
+Downloadable artifacts are generated on the Worker, stored temporarily, and expire after one hour. Storage uses an optional R2 binding named `ARTIFACTS` when configured, otherwise the Cache API or isolate memory. Access is capability-based: possession of the complete download URL, including the unguessable token, grants access. The token is not an account login, and a visitor identifier is never treated as an authentication credential.
+
+Visitor artifact quotas are stored with the same backend as the files. R2 keeps those counters across isolate restarts. Cache-only operation also records quotas, but Cache is colo-local, can be evicted, and is not a durable global store. Isolate memory alone cannot preserve quotas across restarts.
+
 ## Safety
 
 - No credentials in the frontend
@@ -43,3 +47,6 @@ Conversation history is kept in the browser session and sent with follow-up requ
 - Allowlisted prototype widgets and workflow nodes
 - Prompt-injection resistance in the system prompt
 - Honest unavailable and quota states
+- Capability download tokens compared in constant time
+- Artifact filenames limited to 80 characters
+- Expired artifact metadata removed when accessed

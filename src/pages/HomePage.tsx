@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 const AiWorkspace = lazy(() => import('../ai/AiWorkspace').then((module) => ({ default: module.AiWorkspace })))
 import { Button } from '../components/Button'
+import { ProductCover } from '../components/ProductCover'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
 import { StatusBadge } from '../components/StatusBadge'
@@ -132,11 +133,11 @@ export function HomePage() {
               <Reveal key={product.slug} delay={index * 0.05}>
                 <article className="hairline overflow-hidden rounded-[28px] bg-panel">
                   <div className={`grid lg:grid-cols-2 ${index % 2 === 1 ? 'lg:[&>div:first-child]:order-2' : ''}`}>
-                    <div className="relative min-h-[260px] bg-panel-2">
-                      <img
+                    <div className={`relative min-h-[260px] bg-panel-2 ${product.slug === 'ai-engineering-lab' ? 'max-lg:aspect-[5/3]' : ''}`}>
+                      <ProductCover
                         src={product.cover}
                         alt={product.coverAlt}
-                        className="h-full w-full object-cover object-top"
+                        className={`h-full w-full ${product.slug === 'ai-engineering-lab' ? 'object-contain object-center' : 'object-cover object-top'}`}
                         loading={index === 0 ? 'eager' : 'lazy'}
                       />
                     </div>

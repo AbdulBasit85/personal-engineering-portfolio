@@ -7,12 +7,16 @@ import type { AiMode, AiRequest, ChatMessage } from '../types'
 import { selectModel } from './models'
 import { checkRateLimit } from './rateLimit'
 import { extractDelta, iterateSse, sseEncode } from './stream'
+import { detectArtifactIntent } from '../artifacts/intent'
+import { generateArtifact, toPublicArtifact } from '../artifacts/generate'
+import { storageMode } from '../artifacts/store'
+import type { ArtifactEnv } from '../artifacts/types'
 
 export type AiBinding = {
   run: (model: string, input: Record<string, unknown>) => Promise<unknown>
 }
 
-export type HandlerEnv = {
+export type HandlerEnv = ArtifactEnv & {
   AI?: AiBinding
   AI_MODEL_CONVERSATION?: string
   AI_MODEL_REASONING?: string
@@ -29,7 +33,7 @@ function jsonError(status: number, code: string, message: string) {
 export function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Turnstile-Token',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Turnstile-Token, X-Artifact-Token',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   }
 }
@@ -104,6 +108,10 @@ export async function handleHealth(env: HandlerEnv) {
       conversationModel: env.AI_MODEL_CONVERSATION || '@cf/zai-org/glm-4.7-flash',
       reasoningModel: env.AI_MODEL_REASONING || '@cf/openai/gpt-oss-20b',
       storage: 'session-only',
+      artifacts: {
+        enabled: true,
+        storage: storageMode(env),
+      },
     },
     { headers: corsHeaders() },
   )
@@ -149,7 +157,9 @@ export async function handleChat(request: Request, env: HandlerEnv, visitorId: s
     return jsonError(429, limit.reason, message)
   }
 
-  if (!env.AI) {
+  const artifactKind = payload.mode === 'ask' ? detectArtifactIntent(latest.content) : null
+
+  if (!env.AI && !artifactKind) {
     return jsonError(
       503,
       'ai_unavailable',
@@ -195,6 +205,31 @@ export async function handleChat(request: Request, env: HandlerEnv, visitorId: s
       })
 
       try {
+        if (artifactKind) {
+          const generated = await generateArtifact({ kind: artifactKind, prompt: latest.content }, visitorId, env)
+          if (!generated.ok) {
+            send('error', { code: generated.code, message: generated.message })
+            controller.close()
+            return
+          }
+          const artifact = toPublicArtifact(generated.artifact)
+          const confirmation = `I created a downloadable ${artifact.name.toLowerCase()} named ${artifact.downloadName}. Use the artifact card to preview or download the file. The generated page uses clearly marked sample content and does not include real doctor credentials, patient testimonials, or medical claims.`
+          send('token', { text: confirmation })
+          send('artifact', artifact)
+          send('done', {
+            latencyMs: Date.now() - started,
+            ttftMs: Date.now() - started,
+            schemaValid: true,
+            artifact,
+            usage: {
+              promptTokens: estimateTokens(latest.content),
+              completionTokens: estimateTokens(confirmation),
+            },
+          })
+          controller.close()
+          return
+        }
+
         const result = await env.AI!.run(model, {
           messages: modelMessages,
           stream: true,

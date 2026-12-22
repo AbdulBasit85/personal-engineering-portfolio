@@ -1,18 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-label="AI Engineering Lab architecture cover">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="AI Engineering Lab architecture cover">
   <rect width="1200" height="720" fill="#0e1016"/>
-  <rect x="60" y="70" width="1080" height="580" rx="36" fill="#141821" stroke="#ece8dc22"/>
-  <text x="100" y="150" fill="#c9a36a" font-family="Georgia, serif" font-size="28">AI Engineering Lab</text>
-  <text x="100" y="200" fill="#ece8dc" font-family="sans-serif" font-size="42">Basit AI · Workers AI · BM25 retrieval</text>
-  <g fill="#8fb4ff" font-family="sans-serif" font-size="20">
-    <rect x="100" y="280" width="220" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
-    <text x="128" y="334">React workspace</text>
-    <rect x="380" y="280" width="220" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
-    <text x="430" y="334">Worker /api</text>
-    <rect x="660" y="280" width="220" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
-    <text x="712" y="334">BM25 RAG</text>
-    <rect x="940" y="280" width="160" height="90" rx="18" fill="#0e1016" stroke="#8fb4ff55"/>
-    <text x="978" y="334">AI bind</text>
+  <rect x="48" y="48" width="1104" height="624" rx="36" fill="#141821" stroke="#ece8dc22"/>
+  <text x="88" y="118" fill="#c9a36a" font-family="Georgia, serif" font-size="26">AI Engineering Lab</text>
+  <text x="88" y="168" fill="#ece8dc" font-family="Outfit, ui-sans-serif, sans-serif" font-size="36">Basit AI architecture preview</text>
+  <text x="88" y="208" fill="#9b968a" font-family="Outfit, ui-sans-serif, sans-serif" font-size="20">React workspace, Cloudflare Worker, retrieval, and artifact generation</text>
+
+  <g font-family="Outfit, ui-sans-serif, sans-serif">
+    <rect x="88" y="252" width="230" height="118" rx="20" fill="#0e1016" stroke="#8fb4ff55"/>
+    <text x="112" y="300" fill="#8fb4ff" font-size="16">Frontend</text>
+    <text x="112" y="334" fill="#ece8dc" font-size="22">React workspace</text>
+
+    <rect x="358" y="252" width="230" height="118" rx="20" fill="#0e1016" stroke="#8fb4ff55"/>
+    <text x="382" y="300" fill="#8fb4ff" font-size="16">Backend</text>
+    <text x="382" y="334" fill="#ece8dc" font-size="22">Cloudflare Worker</text>
+
+    <rect x="628" y="252" width="230" height="118" rx="20" fill="#0e1016" stroke="#8fb4ff55"/>
+    <text x="652" y="300" fill="#8fb4ff" font-size="16">Knowledge</text>
+    <text x="652" y="334" fill="#ece8dc" font-size="22">BM25 retrieval</text>
+
+    <rect x="898" y="252" width="214" height="118" rx="20" fill="#0e1016" stroke="#8fb4ff55"/>
+    <text x="922" y="300" fill="#8fb4ff" font-size="16">Inference</text>
+    <text x="922" y="334" fill="#ece8dc" font-size="22">Workers AI</text>
+
+    <path d="M318 311 H358" stroke="#8fb4ff88" stroke-width="2"/>
+    <path d="M588 311 H628" stroke="#8fb4ff88" stroke-width="2"/>
+    <path d="M858 311 H898" stroke="#8fb4ff88" stroke-width="2"/>
+
+    <rect x="88" y="418" width="500" height="150" rx="20" fill="#0e1016" stroke="#c9a36a55"/>
+    <text x="112" y="468" fill="#c9a36a" font-size="16">Conversation</text>
+    <text x="112" y="506" fill="#ece8dc" font-size="24">AI chat with SSE streaming</text>
+    <text x="112" y="540" fill="#9b968a" font-size="18">Portfolio RAG, Stop, and Regenerate</text>
+
+    <rect x="628" y="418" width="484" height="150" rx="20" fill="#0e1016" stroke="#c9a36a55"/>
+    <text x="652" y="468" fill="#c9a36a" font-size="16">Artifacts</text>
+    <text x="652" y="506" fill="#ece8dc" font-size="24">Downloadable generation</text>
+    <text x="652" y="540" fill="#9b968a" font-size="18">Landing pages, HTML, React, ZIP</text>
   </g>
-  <text x="100" y="470" fill="#9b968a" font-family="sans-serif" font-size="22">Streaming · structured modes · rate limits · session memory</text>
-  <text x="100" y="520" fill="#9b968a" font-family="sans-serif" font-size="22">No permanent conversation storage by default</text>
+
+  <text x="88" y="622" fill="#9b968a" font-family="Outfit, ui-sans-serif, sans-serif" font-size="18">System diagram for the portfolio AI layer. Sample architecture preview, not a fabricated product screenshot.</text>
 </svg>
