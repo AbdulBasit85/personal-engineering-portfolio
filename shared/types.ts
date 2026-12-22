@@ -45,6 +45,11 @@ export type StreamMeta = {
   provider: 'cloudflare-workers-ai'
   sources: RetrievalHit[]
   retrievalMs: number
+  diagnostics?: {
+    query: string
+    intents: string[]
+    hits: { id: string; category: string; score: number }[]
+  }
 }
 
 export type StreamDone = {

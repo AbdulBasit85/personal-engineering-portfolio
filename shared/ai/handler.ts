@@ -1,5 +1,5 @@
 import { LIMITS, looksLikeInjection, sanitizeUserText } from '../limits'
-import { knowledgeContext, retrieveKnowledge } from '../retrieve'
+import { buildRetrievalQuery, isLocalDiagnosticRequest, knowledgeContext, retrievalDiagnostics, retrieveKnowledge } from '../retrieve'
 import { SYSTEM_PROMPT, modeInstruction } from '../prompts'
 import { extractJson, sanitizePrototype, validateFit, validateSolution, validateWordpress, validateWorkflow } from '../schemas'
 import { scoreFit } from '../fitScore'
@@ -158,8 +158,8 @@ export async function handleChat(request: Request, env: HandlerEnv, visitorId: s
   }
 
   const retrievalStarted = Date.now()
-  const query = messages.map((message) => message.content).join('\n')
-  const sources = retrieveKnowledge(query, 5)
+  const query = buildRetrievalQuery(messages)
+  const sources = retrieveKnowledge(query, 8)
   const retrievalMs = Date.now() - retrievalStarted
   const conversationId = payload.conversationId || crypto.randomUUID()
   const model = selectModel(payload.mode, env)
@@ -170,10 +170,9 @@ export async function handleChat(request: Request, env: HandlerEnv, visitorId: s
     : ''
 
   const modelMessages = [
-    { role: 'system', content: SYSTEM_PROMPT },
     {
       role: 'system',
-      content: `Verified portfolio knowledge:\n${knowledgeContext(sources)}\n\n${modeInstruction(payload.mode)}\n${injectionNote}`,
+      content: `${SYSTEM_PROMPT}\n\nVerified portfolio knowledge:\n${knowledgeContext(sources)}\n\n${modeInstruction(payload.mode)}\n${injectionNote}`.trim(),
     },
     ...history,
   ]
@@ -192,6 +191,7 @@ export async function handleChat(request: Request, env: HandlerEnv, visitorId: s
         provider: 'cloudflare-workers-ai',
         sources,
         retrievalMs,
+        ...(isLocalDiagnosticRequest(request) ? { diagnostics: retrievalDiagnostics(query, sources) } : {}),
       })
 
       try {

@@ -11,6 +11,9 @@ npm run build
 Unit and integration tests cover:
 
 - BM25 retrieval
+- Portfolio profile, employment, project, skills, WordPress, and AI-product retrieval
+- Context injection of retrieved documents into the Workers AI request
+- Grounded knowledge injection into the Workers AI request
 - Deterministic fit scoring
 - JSON extraction and prototype allowlisting
 - Request length and injection detection

@@ -66,4 +66,98 @@ describe('AI handler', () => {
     expect(text).toContain('BritQual is documented')
     expect(text).toContain('event: done')
   })
+
+  it('injects retrieved portfolio knowledge into the AI request', async () => {
+    let captured: { messages?: { role: string; content: string }[] } | undefined
+    const response = await handleChat(
+      new Request('http://localhost/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          mode: 'ask',
+          messages: [{ role: 'user', content: 'Tell me about Abdul Basit, his products and employment history.' }],
+        }),
+      }),
+      {
+        AI: {
+          async run(_model, input) {
+            captured = input as { messages?: { role: string; content: string }[] }
+            const context = captured.messages?.map((message) => message.content).join('\n') ?? ''
+            const grounded = context.includes('SprintOps') && context.includes('KynoFlow') && context.includes('BritQual')
+            return sseStream(grounded
+              ? 'Verified context includes SprintOps, KynoFlow in testing, and BritQual International.'
+              : 'I do not have specific details available in my context.')
+          },
+        },
+      },
+      'tester',
+    )
+    const text = await response.text()
+    const system = captured?.messages?.find((message) => message.role === 'system')?.content ?? ''
+    expect(system).toContain('Verified portfolio knowledge')
+    expect(system).toContain('SprintOps')
+    expect(system).toContain('Next Frontier Labs')
+    expect(system).toContain('KynoFlow Autonomous CRM')
+    expect(system).toContain('in testing')
+    expect(system).toContain('BritQual International')
+    expect(system).not.toContain('Kubernetes is documented')
+    expect(text).toContain('Verified context includes SprintOps')
+    expect(text).not.toContain('I do not have specific details available in my context.')
+    expect(text).toContain('"diagnostics"')
+  })
+
+  it('places retrieved facts for the nine portfolio questions into the model request', async () => {
+    const checks = [
+      ['Who is Abdul Basit?', 'Senior Full-Stack Engineer based in Lahore'],
+      ['Describe his professional experience.', 'SprintOps'],
+      ['What products has he built?', 'Kyno FlowPilot AI'],
+      ['Explain Kynoflow Autonomous CRM.', 'production launch are not claimed'],
+      ['Explain the Kynoflow Google extension.', 'Chrome extension'],
+      ['Describe BritQual International.', 'britqualinternational.co.uk'],
+      ['What are his strongest technical skills?', 'Kubernetes is not documented'],
+      ['What is his WordPress and LMS experience?', 'Tutor LMS'],
+      ['What AI products has he developed?', 'AI Engineering Lab'],
+    ] as const
+
+    for (const [question, fact] of checks) {
+      let system = ''
+      await handleChat(
+        new Request('https://example.com/api/chat', {
+          method: 'POST',
+          body: JSON.stringify({ mode: 'ask', messages: [{ role: 'user', content: question }] }),
+        }),
+        {
+          AI: {
+            async run(_model, input) {
+              const messages = input.messages as { role: string; content: string }[]
+              system = messages.find((message) => message.role === 'system')?.content ?? ''
+              return sseStream('Grounded answer.')
+            },
+          },
+        },
+        `nine-${question}`,
+      )
+      expect(system, question).toContain('Verified portfolio knowledge')
+      expect(system, question).toContain(fact)
+    }
+  })
+
+  it('omits retrieval diagnostics from public production responses', async () => {
+    const response = await handleChat(
+      new Request('https://personal-engineering-portfolio.abdulbasiit85.workers.dev/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({ mode: 'ask', messages: [{ role: 'user', content: 'Tell me about Abdul Basit.' }] }),
+      }),
+      {
+        AI: {
+          async run() {
+            return sseStream('Abdul Basit is documented in the retrieved profile.')
+          },
+        },
+      },
+      'tester',
+    )
+    const text = await response.text()
+    expect(text).toContain('event: meta')
+    expect(text).not.toContain('"diagnostics"')
+  })
 })
